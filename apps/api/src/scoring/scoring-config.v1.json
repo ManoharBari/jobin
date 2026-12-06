@@ -1,0 +1,15 @@
+{
+  "scoringVersion": "1.0.0",
+  "weights": {
+    "content": 0.3,
+    "website": 0.2,
+    "email": 0.2,
+    "company": 0.2,
+    "recruiter": 0.1
+  },
+  "thresholds": {
+    "lowMax": 33,
+    "mediumMax": 66
+  },
+  "lowConfidenceThreshold": 0.5
+}
