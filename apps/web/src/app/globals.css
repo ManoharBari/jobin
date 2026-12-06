@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+
+:root {
+  --jobin-bg: #f8f9fc;
+  --jobin-surface: #ffffff;
+  --jobin-ink: #0f0b3b;
+  --jobin-muted: #6b7280;
+  --jobin-primary: #5e4bff;
+  --jobin-primary-hover: #4c38f5;
+  --jobin-border: #eceef5;
+}
+
+body {
+  background-color: var(--jobin-bg);
+  color: var(--jobin-ink);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+}

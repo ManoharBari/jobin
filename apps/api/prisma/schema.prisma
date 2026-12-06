@@ -1,0 +1,258 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  user
+  admin
+}
+
+enum InputType {
+  url
+  text
+  file
+}
+
+enum SubmissionStatus {
+  queued
+  processing
+  completed
+  failed
+}
+
+enum CheckCategory {
+  company
+  recruiter
+  email
+  website
+  content
+  reports
+}
+
+enum CheckStatus {
+  passed
+  failed
+  suspicious
+  incomplete
+  not_applicable
+}
+
+enum RiskLevel {
+  low
+  medium
+  high
+}
+
+enum ListType {
+  blacklist
+  whitelist
+}
+
+enum ListEntityType {
+  email
+  domain
+  phone
+  company
+}
+
+enum ReportStatus {
+  pending
+  approved
+  rejected
+}
+
+enum RuleSetKind {
+  content_rules
+  scoring_config
+}
+
+enum FeedbackLabel {
+  false_positive
+  false_negative
+  other
+}
+
+model User {
+  id          String       @id @db.Uuid
+  email       String       @unique
+  role        UserRole     @default(user)
+  suspended   Boolean      @default(false)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+  submissions Submission[]
+
+  @@map("users")
+}
+
+model Submission {
+  id             String              @id @default(uuid()) @db.Uuid
+  userId         String?             @map("user_id") @db.Uuid
+  guestIpHash    String?             @map("guest_ip_hash")
+  inputType      InputType           @map("input_type")
+  sourceUrl      String?             @map("source_url")
+  rawText        String?             @map("raw_text")
+  fileName       String?             @map("file_name")
+  fileMimeType   String?             @map("file_mime_type")
+  fileSizeBytes  Int?                @map("file_size_bytes")
+  storagePath    String?             @map("storage_path")
+  normalizedText String?             @map("normalized_text")
+  finalUrl       String?             @map("final_url")
+  pageTitle      String?             @map("page_title")
+  fetchedHtml    String?             @map("fetched_html")
+  status         SubmissionStatus    @default(queued)
+  stageProgress  Json                @map("stage_progress")
+  ingestNotice   String?             @map("ingest_notice")
+  failureReason  String?             @map("failure_reason")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+  user           User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  extractedJob   ExtractedJob?
+  checks         VerificationCheck[]
+  riskResult     RiskResult?
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([guestIpHash, createdAt(sort: Desc)])
+  @@index([status])
+  @@map("submissions")
+}
+
+model ExtractedJob {
+  id              String     @id @default(uuid()) @db.Uuid
+  submissionId    String     @unique @map("submission_id") @db.Uuid
+  company         String?
+  recruiterName   String?    @map("recruiter_name")
+  recruiterTitle  String?    @map("recruiter_title")
+  email           String?
+  phone           String?
+  website         String?
+  location        String?
+  salary          String?
+  jobTitle        String?    @map("job_title")
+  description     String
+  fieldConfidence Json       @map("field_confidence")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  submission      Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@map("extracted_jobs")
+}
+
+model VerificationCheck {
+  id               String        @id @default(uuid()) @db.Uuid
+  submissionId     String        @map("submission_id") @db.Uuid
+  category         CheckCategory
+  name             String
+  status           CheckStatus
+  riskContribution Int           @map("risk_contribution")
+  evidence         String
+  source           String
+  details          Json?
+  createdAt        DateTime      @default(now()) @map("created_at")
+  submission       Submission    @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
+  @@map("verification_checks")
+}
+
+model RiskResult {
+  id              String     @id @default(uuid()) @db.Uuid
+  submissionId    String     @unique @map("submission_id") @db.Uuid
+  score           Int
+  level           RiskLevel
+  confidence      Float
+  reasons         Json
+  recommendations Json
+  scoringVersion  String     @map("scoring_version")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  submission      Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@map("risk_results")
+}
+
+model ListEntry {
+  id         String         @id @default(uuid()) @db.Uuid
+  listType   ListType       @map("list_type")
+  entityType ListEntityType @map("entity_type")
+  value      String
+  reason     String?
+  active     Boolean        @default(true)
+  createdAt  DateTime       @default(now()) @map("created_at")
+
+  @@unique([listType, entityType, value])
+  @@index([entityType, value])
+  @@map("list_entries")
+}
+
+model ScamReport {
+  id            String       @id @default(uuid()) @db.Uuid
+  submissionId  String?      @map("submission_id") @db.Uuid
+  reporterId    String?      @map("reporter_id") @db.Uuid
+  category      String       @default("other")
+  company       String?
+  recruiterName String?      @map("recruiter_name")
+  email         String?
+  phone         String?
+  domain        String?
+  description   String
+  evidencePath  String?      @map("evidence_path")
+  status        ReportStatus @default(pending)
+  mergedIntoId  String?      @map("merged_into_id") @db.Uuid
+  moderatorNote String?      @map("moderator_note")
+  reviewedById  String?      @map("reviewed_by_id") @db.Uuid
+  reviewedAt    DateTime?    @map("reviewed_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([email])
+  @@index([domain])
+  @@index([company])
+  @@map("scam_reports")
+}
+
+model RuleSet {
+  id          String      @id @default(uuid()) @db.Uuid
+  kind        RuleSetKind
+  version     String
+  payload     Json
+  isActive    Boolean     @default(false) @map("is_active")
+  createdById String?     @map("created_by_id") @db.Uuid
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  @@unique([kind, version])
+  @@index([kind, isActive])
+  @@map("rule_sets")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorId     String   @map("actor_id") @db.Uuid
+  actorEmail  String   @map("actor_email")
+  action      String
+  targetType  String   @map("target_type")
+  targetId    String   @map("target_id")
+  beforeState Json?    @map("before_state")
+  afterState  Json?    @map("after_state")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([targetType, targetId])
+  @@index([createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model Feedback {
+  id           String        @id @default(uuid()) @db.Uuid
+  submissionId String        @map("submission_id") @db.Uuid
+  userId       String?       @map("user_id") @db.Uuid
+  label        FeedbackLabel @default(other)
+  comment      String
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  @@index([submissionId])
+  @@map("feedbacks")
+}
