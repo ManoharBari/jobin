@@ -2,7 +2,13 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== 'undefined'
+    ? '/api'
+    : process.env.API_SERVICE_URL
+      ? `${process.env.API_SERVICE_URL.replace(/\/$/, '')}/api`
+      : 'http://localhost:4000/api');
 
 export interface AuthUser {
   id: string;

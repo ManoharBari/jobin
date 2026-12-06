@@ -10,8 +10,11 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
 
   app.use(helmet());
+  const defaultOrigins = process.env.VERCEL_URL
+    ? [`https://${process.env.VERCEL_URL}`]
+    : ['http://localhost:3000'];
   app.enableCors({
-    origin: process.env.CORS_ORIGIN?.split(',') || ['http://localhost:3000'],
+    origin: process.env.CORS_ORIGIN?.split(',') || defaultOrigins,
     credentials: true,
   });
   app.setGlobalPrefix('api');
