@@ -1,11 +1,11 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import {
-  LoginDto,
+  type LoginDto,
   LoginSchema,
-  RefreshTokenDto,
+  type RefreshTokenDto,
   RefreshTokenSchema,
-  SignupDto,
+  type SignupDto,
   SignupSchema,
 } from '@jobin/shared';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';

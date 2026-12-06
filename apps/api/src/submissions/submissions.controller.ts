@@ -15,12 +15,12 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import {
-  CreateScamReportDto,
+  type CreateScamReportDto,
   CreateScamReportSchema,
   MAX_FILE_UPLOAD_BYTES,
-  ResultFeedbackDto,
+  type ResultFeedbackDto,
   ResultFeedbackSchema,
-  UpdateExtractedJobDto,
+  type UpdateExtractedJobDto,
   UpdateExtractedJobSchema,
 } from '@jobin/shared';
 import type { Request } from 'express';
