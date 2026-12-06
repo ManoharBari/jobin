@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "defaultMaxInrLpa": 60,
+  "defaultMaxUsdAnnual": 350000,
+  "defaultMaxUsdHourly": 180,
+  "defaultMaxInrMonthly": 500000,
+  "benchmarks": [
+    {
+      "roleKeywords": ["data entry", "typing", "copy paste", "form filling", "back office"],
+      "maxReasonableInrLpa": 6,
+      "maxReasonableUsdAnnual": 55000,
+      "maxReasonableUsdHourly": 35,
+      "maxReasonableInrMonthly": 45000
+    },
+    {
+      "roleKeywords": ["intern", "internship", "trainee", "fresher"],
+      "maxReasonableInrLpa": 12,
+      "maxReasonableUsdAnnual": 95000,
+      "maxReasonableUsdHourly": 55,
+      "maxReasonableInrMonthly": 85000
+    },
+    {
+      "roleKeywords": ["customer support", "telecaller", "bpo", "chat support"],
+      "maxReasonableInrLpa": 9,
+      "maxReasonableUsdAnnual": 70000,
+      "maxReasonableUsdHourly": 40,
+      "maxReasonableInrMonthly": 65000
+    },
+    {
+      "roleKeywords": ["part-time", "part time", "work from home", "side income"],
+      "maxReasonableInrLpa": 10,
+      "maxReasonableUsdAnnual": 75000,
+      "maxReasonableUsdHourly": 50,
+      "maxReasonableInrMonthly": 80000
+    }
+  ]
+}

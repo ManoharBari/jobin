@@ -1,0 +1,135 @@
+{
+  "version": "1.0.0",
+  "supportedLanguages": ["en"],
+  "personalEmailDomains": [
+    "gmail.com",
+    "yahoo.com",
+    "yahoo.co.in",
+    "outlook.com",
+    "hotmail.com",
+    "live.com",
+    "aol.com",
+    "icloud.com",
+    "protonmail.com",
+    "proton.me",
+    "rediffmail.com",
+    "mail.com",
+    "yandex.com"
+  ],
+  "rules": [
+    {
+      "id": "pay_registration_training_fee",
+      "name": "registration-or-training-fee",
+      "group": "payment_request",
+      "description": "Detects requests for registration, training, security deposit, or kit/onboarding fees.",
+      "severityWeight": 45,
+      "statusOnMatch": "failed",
+      "enabled": true,
+      "patternsByLang": {
+        "en": [
+          {
+            "pattern": "\\b(?:pay|deposit|transfer|send|fee|charge)\\b[^.\\n]{0,45}\\b(?:registration|training|security\\s*deposit|kit\\s*fee|uniform\\s*fee|laptop\\s*deposit|onboarding\\s*fee|processing\\s*fee|refundable\\s*deposit)\\b",
+            "flags": "gi"
+          },
+          {
+            "pattern": "\\b(?:registration|training|security|kit|onboarding|processing|verification)\\s*(?:fee|deposit|charges?)\\b[^.\\n]{0,35}(?:rs\\.?|inr|₹|\\$|usd|\\d{3,})",
+            "flags": "gi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pay_upi_crypto_giftcard",
+      "name": "upi-crypto-or-giftcard-payment",
+      "group": "payment_request",
+      "description": "Detects payment instructions via UPI, gift cards, or cryptocurrency.",
+      "severityWeight": 45,
+      "statusOnMatch": "failed",
+      "enabled": true,
+      "patternsByLang": {
+        "en": [
+          {
+            "pattern": "\\b(?:pay|send|transfer|buy|purchase)\\b[^.\\n]{0,40}\\b(?:upi|gpay|google\\s*pay|phonepe|paytm|gift\\s*card|itunes\\s*card|steam\\s*card|bitcoin|usdt|crypto(?:currency)?)\\b",
+            "flags": "gi"
+          },
+          {
+            "pattern": "\\b(?:upi\\s*id|pay\\s*via\\s*upi|send\\s*screenshot\\s*of\\s*payment)\\b",
+            "flags": "gi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "offer_no_interview_guaranteed",
+      "name": "no-interview-or-guaranteed-offer",
+      "group": "fake_offer",
+      "description": "Detects offers promised without an interview or with 100% guaranteed placement.",
+      "severityWeight": 30,
+      "statusOnMatch": "suspicious",
+      "enabled": true,
+      "patternsByLang": {
+        "en": [
+          {
+            "pattern": "\\b(?:no\\s+interview|without\\s+(?:any\\s+)?interview|direct\\s+joining\\s+without\\s+interview|100%\\s*(?:job\\s*)?guarantee|guaranteed\\s+(?:job|placement|selection)|direct\\s+offer\\s+letter)\\b",
+            "flags": "gi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "offer_urgency_instant_joining",
+      "name": "high-urgency-or-instant-joining",
+      "group": "fake_offer",
+      "description": "Detects artificial urgency, countdown deadlines, or instant-joining pressure.",
+      "severityWeight": 18,
+      "statusOnMatch": "suspicious",
+      "enabled": true,
+      "patternsByLang": {
+        "en": [
+          {
+            "pattern": "\\b(?:instant\\s+joining|join\\s+today\\s+itself|limited\\s+(?:slots|seats)\\s+left|apply\\s+within\\s+\\d+\\s*(?:hours?|mins?|minutes)|urgent\\s+hiring\\s+start\\s+immediately|offer\\s+expires\\s+(?:today|tonight|in\\s+\\d+\\s*hours?))\\b",
+            "flags": "gi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "offer_upfront_sensitive_docs",
+      "name": "upfront-id-or-bank-details",
+      "group": "fake_offer",
+      "description": "Detects premature requests for Aadhaar, PAN, passport, SSN, or bank account details before hiring.",
+      "severityWeight": 30,
+      "statusOnMatch": "suspicious",
+      "enabled": true,
+      "patternsByLang": {
+        "en": [
+          {
+            "pattern": "\\b(?:send|share|submit|upload)\\b[^.\\n]{0,40}\\b(?:aadhaar|aadhar|pan\\s*card|passport\\s*copy|bank\\s*(?:account|passbook|details)|ssn|social\\s*security\\s*number|credit\\s*card)\\b",
+            "flags": "gi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "off_platform_messaging",
+      "name": "off-platform-messaging-only",
+      "group": "off_platform",
+      "description": "Detects pressure to communicate exclusively over WhatsApp or Telegram.",
+      "severityWeight": 25,
+      "statusOnMatch": "suspicious",
+      "enabled": true,
+      "patternsByLang": {
+        "en": [
+          {
+            "pattern": "\\b(?:whatsapp\\s+only|only\\s+(?:on\\s+)?whatsapp|dm\\s+(?:on\\s+)?telegram|contact\\s+(?:me\\s+)?(?:on|via)\\s+(?:whatsapp|telegram)|t\\.me\\/[a-zA-Z0-9_]+|wa\\.me\\/\\d+)\\b",
+            "flags": "gi"
+          },
+          {
+            "pattern": "\\b(?:message|ping|text)\\s+(?:us|hr)\\s+on\\s+(?:whatsapp|telegram)\\b",
+            "flags": "gi"
+          }
+        ]
+      }
+    }
+  ]
+}
