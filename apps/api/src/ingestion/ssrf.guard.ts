@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import * as dns from 'node:dns/promises';
 import * as http from 'node:http';
 import * as https from 'node:https';
 import * as net from 'node:net';
+
+export const SSRF_DNS_RESOLVER = Symbol('SSRF_DNS_RESOLVER');
 
 export class SsrfBlockedError extends Error {
   constructor(message: string) {
@@ -47,7 +49,11 @@ const DEFAULT_ALLOWED_CONTENT_TYPES = ['text/html', 'application/xhtml+xml', 'te
 export class SsrfGuard {
   private readonly resolver: DnsResolverFn;
 
-  constructor(resolver?: DnsResolverFn) {
+  constructor(
+    @Optional()
+    @Inject(SSRF_DNS_RESOLVER)
+    resolver?: DnsResolverFn,
+  ) {
     this.resolver =
       resolver ??
       (async (hostname: string) => {
