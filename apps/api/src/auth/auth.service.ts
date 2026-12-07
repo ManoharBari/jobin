@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import type { LoginDto, SignupDto } from '@jobin/shared';
@@ -17,10 +18,35 @@ export interface AuthTokens {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly supabase: SupabaseService,
   ) {}
+
+  private async syncUserProfile(id: string, email: string): Promise<AuthUser> {
+    try {
+      const user = await this.prisma.user.upsert({
+        where: { id },
+        update: email ? { email } : {},
+        create: { id, email, role: 'user' },
+        select: { id: true, email: true, role: true, suspended: true },
+      });
+
+      if (user.suspended) {
+        throw new UnauthorizedException('Account has been suspended');
+      }
+
+      return { id: user.id, email: user.email, role: user.role };
+    } catch (err) {
+      if (err instanceof UnauthorizedException) throw err;
+      this.logger.warn(
+        `Could not sync user profile to Postgres (${(err as Error).message}); falling back to Supabase user.`,
+      );
+      return { id, email, role: 'user' };
+    }
+  }
 
   async signup(dto: SignupDto): Promise<AuthTokens> {
     const { data, error } = await this.supabase.getAnonClient().auth.signUp({
@@ -39,16 +65,7 @@ export class AuthService {
       throw new BadRequestException('Unable to create user account');
     }
 
-    const user = await this.prisma.user.upsert({
-      where: { id: data.user.id },
-      update: { email: data.user.email ?? dto.email },
-      create: {
-        id: data.user.id,
-        email: data.user.email ?? dto.email,
-        role: 'user',
-      },
-      select: { id: true, email: true, role: true },
-    });
+    const user = await this.syncUserProfile(data.user.id, data.user.email ?? dto.email);
 
     return {
       accessToken: data.session?.access_token ?? null,
@@ -67,16 +84,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    const user = await this.prisma.user.upsert({
-      where: { id: data.user.id },
-      update: { email: data.user.email ?? dto.email },
-      create: {
-        id: data.user.id,
-        email: data.user.email ?? dto.email,
-        role: 'user',
-      },
-      select: { id: true, email: true, role: true },
-    });
+    const user = await this.syncUserProfile(data.user.id, data.user.email ?? dto.email);
 
     return {
       accessToken: data.session.access_token,
@@ -94,16 +102,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    const user = await this.prisma.user.upsert({
-      where: { id: data.user.id },
-      update: {},
-      create: {
-        id: data.user.id,
-        email: data.user.email ?? '',
-        role: 'user',
-      },
-      select: { id: true, email: true, role: true },
-    });
+    const user = await this.syncUserProfile(data.user.id, data.user.email ?? '');
 
     return {
       accessToken: data.session.access_token,
@@ -130,21 +129,6 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired access token');
     }
 
-    const user = await this.prisma.user.upsert({
-      where: { id: data.user.id },
-      update: {},
-      create: {
-        id: data.user.id,
-        email: data.user.email ?? '',
-        role: 'user',
-      },
-      select: { id: true, email: true, role: true, suspended: true },
-    });
-
-    if (user.suspended) {
-      throw new UnauthorizedException('Account has been suspended');
-    }
-
-    return { id: user.id, email: user.email, role: user.role };
+    return this.syncUserProfile(data.user.id, data.user.email ?? '');
   }
 }
